@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸽粮配比计算器 - 手机版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a93cb 0%, #a4bfef 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 10px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 100%;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .header-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 2rem;
+            opacity: 0.8;
+        }
+        
+        .content {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .input-section, .result-section {
+            background: #f9fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e1e5eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #4a6491;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 i {
+            margin-right: 8px;
+            color: #4a6491;
+            font-size: 1.2rem;
+        }
+        
+        .total-weight-input {
+            margin-bottom: 20px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .weight-input-container {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+        }
+        
+        .weight-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: border-color 0.3s;
+        }
+        
+        .weight-input:focus {
+            border-color: #4a6491;
+            outline: none;
+        }
+        
+        .weight-unit {
+            position: absolute;
+            right: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #4a6491;
+            background: white;
+            padding: 0 8px;
+        }
+        
+        .input-with-unit {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .ingredient {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .ingredient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .ingredient-info {
+            flex: 1;
+        }
+        
+        .ingredient-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+        
+        .ingredient-protein {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 3px;
+        }
+        
+        .ingredient-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ingredient-input {
+            width: 70px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .price-container {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+        }
+        
+        .price-input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .price-label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-left: 5px;
+        }
+        
+        .total-display {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .total-percentage {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        
+        .total-label {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4a6491 0%, #6a93cb 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .protein-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+        
+        .weight-results, .cost-results {
+            margin-top: 20px;
+        }
+        
+        .weight-result, .cost-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .weight-result-name, .cost-result-name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+        
+        .weight-result-value, .cost-result-value {
+            font-weight: 700;
+            color: #4a6491;
+            font-size: 0.95rem;
+        }
+        
+        .weight-detail {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 2px;
+        }
+        
+        .cost-results {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .cost-total {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 2px solid #4a6491;
+        }
+        
+        .recommendation {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #ffc107;
+            font-size: 0.9rem;
+        }
+        
+        .recommendation h3 {
+            margin-bottom: 8px;
+            color: #e65100;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+        }
+        
+        .recommendation h3 i {
+            margin-right: 8px;
+        }
+        
+        .recommendation p {
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e1e5eb;
+            background: #f9fafc;
+        }
+        
+        .reset-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4a6491 0%, #6a93cb 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 15px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        
+        .reset-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .percentage-warning {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            text-align: center;
+            display: none;
+            padding: 8px;
+            background: #ffebee;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        
+        .unit-note {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        /* 手机横屏适配 */
+        @media (min-width: 576px) {
+            .ingredient {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .ingredient-header {
+                margin-bottom: 0;
+                flex: 1;
+            }
+            
+            .price-container {
+                margin-top: 0;
+                margin-left: 10px;
+            }
+        }
+        
+        /* 平板适配 */
+        @media (min-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .content {
+                flex-direction: row;
+            }
+            
+            .input-section, .result-section {
+                flex: 1;
+            }
+        }
+        
+        /* 大屏手机优化 */
+        @media (min-width: 400px) and (max-width: 576px) {
+            .ingredient-controls {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 8px;
+            }
+        }
+        
+        /* 非常小的手机优化 */
+        @media (max-width: 340px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            h2 {
+                font-size: 1.2rem;
+            }
+            
+            .ingredient-controls {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            .price-container {
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>鸽粮配比计算器</h1>
+            <p class="subtitle">科学配比 · 精准计算 · 成本分析</p>
+            <i class="header-icon fas fa-dove"></i>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2><i class="fas fa-sliders-h"></i>饲料配比</h2>
+                
+                <div class="total-weight-input">
+                    <div class="ingredient-name">总重量</div>
+                    <div class="weight-input-container">
+                        <div class="input-with-unit">
+                            <input type="number" class="weight-input" id="total-weight" value="10" min="0" step="0.1" onchange="updateCalculations()">
+                            <span class="weight-unit">斤</span>
+                        </div>
+                    </div>
+                    <div class="unit-note">1斤 = 500克</div>
+                </div>
+                
+                <div class="percentage-warning" id="percentage-warning">
+                    警告：总比例不是100%，请调整！
+                </div>
+                
+                <div class="ingredient">
+                    <div class="ingredient-header">
+                        <div class="ingredient-info">
+                            <div class="ingredient-name">玉米</div>
+                            <div class="ingredient-protein">蛋白质: 9%</div>
+                        </div>
+                    </div>
+                    <div class="ingredient-controls">
+                        <input type="number" class="ingredient-input" id="corn" value="35" min="0" max="100" onchange="updateCalculations()">
+                        <span>%</span>
+                        <div class="price-container">
+                            <input type="number" class="price-input" id="corn-price" value="1.38" step="0.01" min="0" onchange="updateCalculations()">
+                            <span class="price-label">元/斤</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ingredient">
+                    <div class="ingredient-header">
+                        <div class="ingredient-info">
+                            <div class="ingredient-name">豌豆</div>
+                            <div class="ingredient-protein">蛋白质: 21%</div>
+                        </div>
+                    </div>
+                    <div class="ingredient-controls">
+                        <input type="number" class="ingredient-input" id="pea" value="20" min="0" max="100" onchange="updateCalculations()">
+                        <span>%</span>
+                        <div class="price-container">
+                            <input type="number" class="price-input" id="pea-price" value="1.74" step="0.01" min="0" onchange="updateCalculations()">
+                            <span class="price-label">元/斤</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ingredient">
+                    <div class="ingredient-header">
+                        <div class="ingredient-info">
+                            <div class="ingredient-name">高粱</div>
+                            <div class="ingredient-protein">蛋白质: 10%</div>
+                        </div>
+                    </div>
+                    <div class="ingredient-controls">
+                        <input type="number" class="ingredient-input" id="sorghum" value="15" min="0" max="100" onchange="updateCalculations()">
+                        <span>%</span>
+                        <div class="price-container">
+                            <input type="number" class="price-input" id="sorghum-price" value="1.50" step="0.01" min="0" onchange="updateCalculations()">
+                            <span class="price-label">元/斤</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ingredient">
+                    <div class="ingredient-header">
+                        <div class="ingredient-info">
+                            <div class="ingredient-name">小麦</div>
+                            <div class="ingredient-protein">蛋白质: 12%</div>
+                        </div>
+                    </div>
+                    <div class="ingredient-controls">
+                        <input type="number" class="ingredient-input" id="wheat" value="15" min="0" max="100" onchange="updateCalculations()">
+                        <span>%</span>
+                        <div class="price-container">
+                            <input type="number" class="price-input" id="wheat-price" value="1.25" step="0.01" min="0" onchange="updateCalculations()">
+                            <span class="price-label">元/斤</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ingredient">
+                    <div class="ingredient-header">
+                        <div class="ingredient-info">
+                            <div class="ingredient-name">颗粒料</div>
+                            <div class="ingredient-protein">蛋白质: 20%</div>
+                        </div>
+                    </div>
+                    <div class="ingredient-controls">
+                        <input type="number" class="ingredient-input" id="pellet" value="15" min="0" max="100" onchange="updateCalculations()">
+                        <span>%</span>
+                        <div class="price-container">
+                            <input type="number" class="price-input" id="pellet-price" value="1.75" step="0.01" min="0" onchange="updateCalculations()">
+                            <span class="price-label">元/斤</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="reset-btn" onclick="resetValues()">
+                    <i class="fas fa-sync-alt"></i> 重置比例
+                </button>
+            </div>
+            
+            <div class="result-section">
+                <h2><i class="fas fa-calculator"></i>计算结果</h2>
+                
+                <div class="total-display">
+                    <div class="total-label">总蛋白质含量</div>
+                    <div class="total-percentage" id="total-protein">13.7%</div>
+                    <div class="total-label">当前配比</div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress" id="protein-progress" style="width: 68.5%;">13.7%</div>
+                    </div>
+                    
+                    <div class="protein-info">
+                        <span>0%</span>
+                        <span>推荐: 14-18%</span>
+                        <span>20%</span>
+                    </div>
+                </div>
+                
+                <div class="weight-results">
+                    <h2><i class="fas fa-weight-hanging"></i>饲料重量</h2>
+                    
+                    <div class="weight-result">
+                        <div>
+                            <div class="weight-result-name">玉米</div>
+                            <div class="weight-detail" id="corn-detail">3.5斤 (1750克)</div>
+                        </div>
+                        <span class="weight-result-value" id="corn-weight">3.5斤</span>
+                    </div>
+                    
+                    <div class="weight-result">
+                        <div>
+                            <div class="weight-result-name">豌豆</div>
+                            <div class="weight-detail" id="pea-detail">2斤 (1000克)</div>
+                        </div>
+                        <span class="weight-result-value" id="pea-weight">2斤</span>
+                    </div>
+                    
+                    <div class="weight-result">
+                        <div>
+                            <div class="weight-result-name">高粱</div>
+                            <div class="weight-detail" id="sorghum-detail">1.5斤 (750克)</div>
+                        </div>
+                        <span class="weight-result-value" id="sorghum-weight">1.5斤</span>
+                    </div>
+                    
+                    <div class="weight-result">
+                        <div>
+                            <div class="weight-result-name">小麦</div>
+                            <div class="weight-detail" id="wheat-detail">1.5斤 (750克)</div>
+                        </div>
+                        <span class="weight-result-value" id="wheat-weight">1.5斤</span>
+                    </div>
+                    
+                    <div class="weight-result">
+                        <div>
+                            <div class="weight-result-name">颗粒料</div>
+                            <div class="weight-detail" id="pellet-detail">1.5斤 (750克)</div>
+                        </div>
+                        <span class="weight-result-value" id="pellet-weight">1.5斤</span>
+                    </div>
+                    
+                    <div class="weight-result" style="background-color: #e3f2fd;">
+                        <div>
+                            <div class="weight-result-name">总重量</div>
+                            <div class="weight-detail" id="total-detail">10斤 (5000克)</div>
+                        </div>
+                        <span class="weight-result-value" id="total-calculated-weight">10斤</span>
+                    </div>
+                </div>
+                
+                <div class="cost-results">
+                    <h2><i class="fas fa-money-bill-wave"></i>成本计算</h2>
+                    
+                    <div class="cost-result">
+                        <span class="cost-result-name">玉米成本</span>
+                        <span class="cost-result-value" id="corn-cost">4.83元</span>
+                    </div>
+                    
+                    <div class="cost-result">
+                        <span class="cost-result-name">豌豆成本</span>
+                        <span class="cost-result-value" id="pea-cost">3.48元</span>
+                    </div>
+                    
+                    <div class="cost-result">
+                        <span class="cost-result-name">高粱成本</span>
+                        <span class="cost-result-value" id="sorghum-cost">2.25元</span>
+                    </div>
+                    
+                    <div class="cost-result">
+                        <span class="cost-result-name">小麦成本</span>
+                        <span class="cost-result-value" id="wheat-cost">1.88元</span>
+                    </div>
+                    
+                    <div class="cost-result">
+                        <span class="cost-result-name">颗粒料成本</span>
+                        <span class="cost-result-value" id="pellet-cost">2.63元</span>
+                    </div>
+                    
+                    <div class="cost-result cost-total">
+                        <span class="cost-result-name">总成本</span>
+                        <span class="cost-result-value" id="total-cost">15.07元</span>
+                    </div>
+                    
+                    <div class="cost-result">
+                        <span class="cost-result-name">每斤成本</span>
+                        <span class="cost-result-value" id="cost-per-jin">1.51元/斤</span>
+                    </div>
+                </div>
+                
+                <div class="recommendation">
+                    <h3><i class="fas fa-info-circle"></i>使用说明</h3>
+                    <p>1. 输入总重量和饲料比例(%)</p>
+                    <p>2. 输入饲料单价(元/斤)</p>
+                    <p>3. 系统自动计算蛋白质含量和成本</p>
+                    <p>4. 确保所有饲料比例总和为100%</p>
+                    <p>5. 蛋白质推荐含量: 14%-18%</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2025 鸽粮配比计算器 | 技术支持：疯子也酷</p>
+        </footer>
+    </div>
+
+    <script>
+        // 各种饲料的蛋白质含量（百分比）
+        const proteinContents = {
+            corn: 9,
+            pea: 21,
+            sorghum: 10,
+            wheat: 12,
+            pellet: 20
+        };
+        
+        // 获取所有输入元素
+        const inputs = document.querySelectorAll('.ingredient-input');
+        const priceInputs = document.querySelectorAll('.price-input');
+        const totalWeightInput = document.getElementById('total-weight');
+        const warningElement = document.getElementById('percentage-warning');
+        
+        // 为每个输入添加事件监听
+        inputs.forEach(input => {
+            input.addEventListener('input', updateCalculations);
+        });
+        
+        priceInputs.forEach(input => {
+            input.addEventListener('input', updateCalculations);
+        });
+        
+        totalWeightInput.addEventListener('input', updateCalculations);
+        
+        // 更新所有计算
+        function updateCalculations() {
+            let totalPercentage = 0;
+            let totalProteinContribution = 0;
+            let totalCost = 0;
+            const totalWeight = parseFloat(totalWeightInput.value) || 0;
+            
+            // 计算总百分比和总蛋白质贡献
+            for (const id in proteinContents) {
+                const value = parseFloat(document.getElementById(id).value) || 0;
+                totalPercentage += value;
+                
+                // 计算每种饲料的蛋白质贡献
+                const proteinContribution = value * proteinContents[id] / 100;
+                totalProteinContribution += proteinContribution;
+                
+                // 计算每种饲料的重量（斤）
+                const ingredientWeight = (value / 100) * totalWeight;
+                document.getElementById(`${id}-weight`).textContent = ingredientWeight.toFixed(1) + '斤';
+                
+                // 计算并显示克数（1斤=500克）
+                const ingredientWeightGrams = ingredientWeight * 500;
+                document.getElementById(`${id}-detail`).textContent = 
+                    `${ingredientWeight.toFixed(1)}斤 (${ingredientWeightGrams.toFixed(0)}克)`;
+                
+                // 计算每种饲料的成本
+                const ingredientPrice = parseFloat(document.getElementById(`${id}-price`).value) || 0;
+                const ingredientCost = ingredientWeight * ingredientPrice;
+                document.getElementById(`${id}-cost`).textContent = ingredientCost.toFixed(2) + '元';
+                
+                totalCost += ingredientCost;
+            }
+            
+            // 更新总重量显示
+            document.getElementById('total-calculated-weight').textContent = totalWeight.toFixed(1) + '斤';
+            document.getElementById('total-detail').textContent = 
+                `${totalWeight.toFixed(1)}斤 (${(totalWeight * 500).toFixed(0)}克)`;
+            
+            // 更新成本显示
+            document.getElementById('total-cost').textContent = totalCost.toFixed(2) + '元';
+            const costPerJin = totalWeight > 0 ? totalCost / totalWeight : 0;
+            document.getElementById('cost-per-jin').textContent = costPerJin.toFixed(2) + '元/斤';
+            
+            // 检查总百分比是否为100%
+            if (Math.abs(totalPercentage - 100) > 0.1) {
+                warningElement.style.display = 'block';
+                document.getElementById('total-protein').textContent = '比例错误';
+                document.getElementById('protein-progress').style.width = '0%';
+                document.getElementById('protein-progress').textContent = '';
+                return;
+            } else {
+                warningElement.style.display = 'none';
+            }
+            
+            // 显示计算结果
+            const proteinPercentage = totalProteinContribution;
+            document.getElementById('total-protein').textContent = proteinPercentage.toFixed(1) + '%';
+            
+            // 更新进度条 (将20%视为最大显示值)
+            const progressWidth = Math.min((proteinPercentage / 20) * 100, 100);
+            document.getElementById('protein-progress').style.width = progressWidth + '%';
+            document.getElementById('protein-progress').textContent = proteinPercentage.toFixed(1) + '%';
+            
+            // 根据蛋白质含量改变进度条颜色
+            const progressElement = document.getElementById('protein-progress');
+            if (proteinPercentage < 14) {
+                progressElement.style.background = 'linear-gradient(90deg, #e74c3c 0%, #c0392b 100%)';
+            } else if (proteinPercentage > 18) {
+                progressElement.style.background = 'linear-gradient(90deg, #2980b9 0%, #2c3e50 100%)';
+            } else {
+                progressElement.style.background = 'linear-gradient(90deg, #27ae60 0%, #2ecc71 100%)';
+            }
+        }
+        
+        // 重置比例到初始值
+        function resetValues() {
+            document.getElementById('total-weight').value = 10;
+            document.getElementById('corn').value = 35;
+            document.getElementById('pea').value = 20;
+            document.getElementById('sorghum').value = 15;
+            document.getElementById('wheat').value = 15;
+            document.getElementById('pellet').value = 15;
+            
+            // 重置价格
+            document.getElementById('corn-price').value = 1.38;
+            document.getElementById('pea-price').value = 1.74;
+            document.getElementById('sorghum-price').value = 1.50;
+            document.getElementById('wheat-price').value = 1.25;
+            document.getElementById('pellet-price').value = 1.75;
+            
+            updateCalculations();
+        }
+        
+        // 初始计算
+        updateCalculations();
+    </script>
+</body>
+</html>
